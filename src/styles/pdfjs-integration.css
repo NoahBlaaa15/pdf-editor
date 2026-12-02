@@ -1,0 +1,61 @@
+/* Keep PDF.js layers using content-box despite OpenCloud's global border-box reset. */
+:where(
+  .pdf-editor .pdfViewer,
+  .pdf-editor .pdfViewer *,
+  .pdf-editor .pdfViewer ::before,
+  .pdf-editor .pdfViewer ::after
+) {
+  box-sizing: content-box;
+}
+
+.pdf-editor .annotationEditorLayer :is(.editToolbar, .annotationCommentButton) {
+  font: initial;
+  line-height: normal;
+}
+
+.pdf-editor {
+  color-scheme: light;
+}
+
+[data-color-scheme='dark'] .pdf-editor {
+  color-scheme: dark;
+}
+
+.pdf-editor
+  .annotationEditorLayer
+  :is(.freeTextEditor, .highlightEditor, .inkEditor, .stampEditor, .signatureEditor):focus-visible {
+  box-shadow: none !important;
+}
+
+.pdf-editor .pdf-editor-viewer-container:focus {
+  outline: none;
+  box-shadow: none !important;
+}
+
+.pdf-editor .pdfViewer .page {
+  outline: 1px solid rgb(0 0 0 / 0.12);
+  outline-offset: -9px;
+}
+
+@media not (forced-colors: active) {
+  .pdf-editor {
+    --outline-color: var(--oc-role-primary);
+    --outline-around-color: white;
+    --hover-outline-around-color: var(--outline-around-color);
+    --hover-outline-color: var(--oc-role-outline);
+    --editor-selection-outline: solid var(--outline-width) var(--outline-color);
+    --focus-outline-around: solid var(--outline-around-width) var(--outline-around-color);
+    --hover-outline: solid var(--outline-width) var(--hover-outline-color);
+    --hover-outline-around: solid var(--outline-around-width) var(--hover-outline-around-color);
+    --resizer-bg-color: var(--outline-color);
+  }
+
+  .pdf-editor .pdfViewer .editToolbar {
+    --editor-toolbar-bg-color: var(--oc-role-surface);
+    --editor-toolbar-fg-color: var(--oc-role-on-surface);
+    --editor-toolbar-border-color: var(--oc-role-surface-container-highest);
+    --editor-toolbar-hover-bg-color: var(--oc-role-surface-container-high);
+    --editor-toolbar-focus-outline-color: var(--oc-role-secondary);
+    --editor-toolbar-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  }
+}
