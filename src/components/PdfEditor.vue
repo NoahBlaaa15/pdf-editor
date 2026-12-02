@@ -151,7 +151,7 @@ const { resource, currentContent, isReadOnly, isDirty, currentFileContext, onSav
 
 const emit = defineEmits<{
   'update:currentContent': [content: ArrayBuffer]
-  'register:onSaveCallback': [callback: () => Promise<void>]
+  'register:onSaveCallback': [callback: (savedContent?: unknown) => Promise<void>]
   'register:onFlushContentCallback': [callback: () => Promise<void>]
 }>()
 

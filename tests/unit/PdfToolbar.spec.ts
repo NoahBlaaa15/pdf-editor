@@ -1,6 +1,5 @@
 import { mock } from 'vitest-mock-extended'
 import { AnnotationEditorType } from 'pdfjs-dist'
-import { OcSwitch } from '@opencloud-eu/design-system/components'
 import { defaultPlugins, mount } from '@opencloud-eu/web-test-helpers'
 import PdfToolbar from '../../src/components/PdfToolbar.vue'
 
@@ -76,11 +75,20 @@ describe('PdfToolbar', () => {
 
   it('exposes Pencil only as a binary setting', async () => {
     const wrapper = createWrapper()
-    const pencilOnly = wrapper.findAllComponents(OcSwitch).at(-1)!
+    const pencilOnly = wrapper.find('.pdf-editor-pencil-only')
+    const handIcon = pencilOnly.find('oc-icon-stub[name="hand"]')
 
-    expect(pencilOnly.props('label')).toBe('Pencil only')
-    expect(pencilOnly.props('checked')).toBe(false)
-    await pencilOnly.vm.$emit('update:checked', true)
+    expect(pencilOnly.attributes('aria-label')).toBe('Pencil only')
+    expect(pencilOnly.attributes('aria-pressed')).toBe('false')
+    expect(handIcon.exists()).toBe(true)
+    expect(wrapper.find('.pdf-editor-pencil-only-separator').exists()).toBe(true)
+    await pencilOnly.trigger('click')
     expect(wrapper.emitted('update:pencilOnly')).toEqual([[true]])
+
+    await wrapper.setProps({ pencilOnly: true })
+    expect(pencilOnly.attributes('aria-pressed')).toBe('true')
+    expect(pencilOnly.find('oc-icon-stub[name="hand"]').exists()).toBe(false)
+    const pencilRulerIcon = pencilOnly.find('oc-icon-stub[name="pencil-ruler"]')
+    expect(pencilRulerIcon.exists()).toBe(true)
   })
 })

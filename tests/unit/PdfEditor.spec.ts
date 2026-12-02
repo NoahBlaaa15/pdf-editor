@@ -2,7 +2,6 @@ import { nextTick } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import { mock } from 'vitest-mock-extended'
 import { AnnotationEditorType } from 'pdfjs-dist'
-import { OcSwitch } from '@opencloud-eu/design-system/components'
 import type { Resource } from '@opencloud-eu/web-client'
 import type { FileContext } from '@opencloud-eu/web-pkg'
 import { defaultPlugins, mount } from '@opencloud-eu/web-test-helpers'
@@ -169,9 +168,9 @@ describe('PdfEditor', () => {
     const penDown = new Event('pointerdown', { bubbles: true })
     Object.defineProperty(penDown, 'pointerType', { value: 'pen' })
     page.dispatchEvent(penDown)
-    expect(
-      (viewerInstances[0] as { annotationEditorMode?: unknown }).annotationEditorMode
-    ).toEqual({ mode: AnnotationEditorType.INK })
+    expect((viewerInstances[0] as { annotationEditorMode?: unknown }).annotationEditorMode).toEqual(
+      { mode: AnnotationEditorType.INK }
+    )
 
     for (const listener of listeners.get('annotationeditormodechanged') ?? []) {
       listener({ mode: AnnotationEditorType.INK })
@@ -187,8 +186,8 @@ describe('PdfEditor', () => {
     inkCanvas.dispatchEvent(touchDown)
     expect(touchEvents).toBe(1)
 
-    const pencilOnly = wrapper.findAllComponents(OcSwitch).at(-1)!
-    await pencilOnly.vm.$emit('update:checked', true)
+    const pencilOnly = wrapper.find('.pdf-editor-pencil-only')
+    await pencilOnly.trigger('click')
     expect(wrapper.find('.pdf-editor').classes()).toContain('pdf-editor-pencil-only')
 
     const ignoredTouchDown = new Event('pointerdown', { bubbles: true })

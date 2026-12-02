@@ -8,6 +8,7 @@ function setupTracking() {
   const savedBytes = new Uint8Array([9, 8, 7, 6])
   const storageMap = new Map<string, unknown>()
   const content = ref<ArrayBuffer>(initialBuffer)
+  const persistedContent = ref<ArrayBuffer>(initialBuffer)
   const isDirty = ref(false)
   const root = document.createElement('div')
   const commitEditing = vi.fn()
@@ -41,7 +42,7 @@ function setupTracking() {
       },
       onChange: (next) => {
         content.value = next
-        isDirty.value = next !== initialBuffer
+        isDirty.value = next !== persistedContent.value
       }
     })
   })
@@ -50,6 +51,7 @@ function setupTracking() {
     root,
     storageMap,
     content,
+    persistedContent,
     isDirty,
     commitEditing,
     saveDocument,
@@ -89,8 +91,16 @@ describe('usePdfChangeTracking', () => {
   })
 
   it('commits active edits on flushContent and records new baseline on afterSave', async () => {
-    const { root, storageMap, content, isDirty, commitEditing, saveDocument, tracking } =
-      setupTracking()
+    const {
+      root,
+      storageMap,
+      content,
+      persistedContent,
+      isDirty,
+      commitEditing,
+      saveDocument,
+      tracking
+    } = setupTracking()
 
     root.dispatchEvent(new Event('pointerdown'))
     storageMap.set('ann-1', { value: 'note' })
@@ -100,10 +110,13 @@ describe('usePdfChangeTracking', () => {
     expect(saveDocument).toHaveBeenCalledOnce()
     expect(isDirty.value).toBe(true)
 
-    isDirty.value = false
-    await tracking.afterSave()
+    const savedBuffer = content.value.slice(0)
+    persistedContent.value = savedBuffer
+    await tracking.afterSave(savedBuffer)
 
     const savedRef = content.value
+    expect(content.value).toBe(savedBuffer)
+    expect(isDirty.value).toBe(false)
     await tracking.flushContent()
     expect(content.value).toBe(savedRef)
     expect(saveDocument).toHaveBeenCalledTimes(1)

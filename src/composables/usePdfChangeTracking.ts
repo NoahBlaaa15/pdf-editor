@@ -309,9 +309,26 @@ export function usePdfChangeTracking({
     await flush()
   }
 
-  async function afterSave() {
+  async function afterSave(savedContent?: unknown) {
     await nextTick()
-    if (toValue(isDirty) || !isTracking) {
+    if (!isTracking) return
+
+    const changes = getChanges()
+    const hasNewerChanges =
+      hasChangeMarker || changes.hash !== undefined || changes.isImageLoading || !!changes.error
+
+    if (
+      !hasNewerChanges &&
+      savedContent instanceof ArrayBuffer &&
+      savedContent !== toValue(content)
+    ) {
+      latestContent = savedContent
+      hashedContent = savedContent
+      emit(savedContent)
+      await nextTick()
+    }
+
+    if (toValue(isDirty)) {
       return
     }
     saved = { hash: emittedHash, content: toValue(content) }

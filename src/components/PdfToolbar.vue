@@ -2,7 +2,6 @@
   <div
     class="pdf-editor-toolbar ext:flex ext:flex-wrap ext:items-center ext:justify-between ext:gap-2 ext:border-b ext:border-role-outline-variant ext:bg-role-surface ext:px-3 ext:py-1.5"
   >
-    <!-- Navigation, Zoom & View -->
     <div class="ext:flex ext:flex-wrap ext:items-center ext:gap-1">
       <oc-button
         v-oc-tooltip="$gettext('Previous page')"
@@ -416,13 +415,6 @@
         </oc-drop>
       </div>
 
-      <oc-switch
-        class="pdf-editor-pencil-only ext:border-l ext:border-role-outline-variant ext:pl-2"
-        :label="$gettext('Pencil only')"
-        :checked="pencilOnly"
-        @update:checked="emit('update:pencilOnly', $event)"
-      />
-
       <!-- Image Stamp -->
       <oc-button
         v-oc-tooltip="$gettext('Add image')"
@@ -433,6 +425,24 @@
         @click="emit('addImage')"
       >
         <oc-icon name="image" fill-type="line" size-class="size-4" />
+      </oc-button>
+
+      <span
+        class="pdf-editor-pencil-only-separator ext:mx-1 ext:h-5 ext:w-px ext:bg-role-outline-variant"
+        aria-hidden="true"
+      />
+
+      <oc-button
+        v-oc-tooltip="$gettext('Pencil only')"
+        :aria-label="$gettext('Pencil only')"
+        :aria-pressed="pencilOnly"
+        appearance="raw"
+        size="small"
+        class="pdf-editor-pencil-only"
+        @click="emit('update:pencilOnly', !pencilOnly)"
+      >
+      <oc-icon v-if="pencilOnly" name="edit-2" fill-type="line" size-class="size-4" />
+      <oc-icon v-else name="hand" fill-type="none" size-class="size-4" />
       </oc-button>
     </div>
 
