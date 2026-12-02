@@ -37,6 +37,11 @@
   outline-offset: -9px;
 }
 
+/* Pencil input is still delivered to PDF.js, while ignored touch can pan the page. */
+.pdf-editor-pencil-only .annotationEditorLayer .inkEditorCanvas {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
 @media not (forced-colors: active) {
   .pdf-editor {
     --outline-color: var(--oc-role-primary);

@@ -1,5 +1,6 @@
 import { mock } from 'vitest-mock-extended'
 import { AnnotationEditorType } from 'pdfjs-dist'
+import { OcSwitch } from '@opencloud-eu/design-system/components'
 import { defaultPlugins, mount } from '@opencloud-eu/web-test-helpers'
 import PdfToolbar from '../../src/components/PdfToolbar.vue'
 
@@ -21,6 +22,7 @@ function createWrapper(overrides: Record<string, unknown> = {}) {
       justSaved: false,
       isPrinting: false,
       isFindBarOpen: false,
+      pencilOnly: false,
       ...overrides
     },
     global: {
@@ -70,5 +72,15 @@ describe('PdfToolbar', () => {
     await wrapper.find('[aria-label="Redo"]').trigger('click')
     expect(wrapper.emitted('undo')).toHaveLength(1)
     expect(wrapper.emitted('redo')).toHaveLength(1)
+  })
+
+  it('exposes Pencil only as a binary setting', async () => {
+    const wrapper = createWrapper()
+    const pencilOnly = wrapper.findAllComponents(OcSwitch).at(-1)!
+
+    expect(pencilOnly.props('label')).toBe('Pencil only')
+    expect(pencilOnly.props('checked')).toBe(false)
+    await pencilOnly.vm.$emit('update:checked', true)
+    expect(wrapper.emitted('update:pencilOnly')).toEqual([[true]])
   })
 })

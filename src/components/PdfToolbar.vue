@@ -416,6 +416,13 @@
         </oc-drop>
       </div>
 
+      <oc-switch
+        class="pdf-editor-pencil-only ext:border-l ext:border-role-outline-variant ext:pl-2"
+        :label="$gettext('Pencil only')"
+        :checked="pencilOnly"
+        @update:checked="emit('update:pencilOnly', $event)"
+      />
+
       <!-- Image Stamp -->
       <oc-button
         v-oc-tooltip="$gettext('Add image')"
@@ -497,7 +504,8 @@ const {
   isSaving,
   justSaved,
   isPrinting,
-  isFindBarOpen
+  isFindBarOpen,
+  pencilOnly
 } = defineProps<{
   pageNumber: number
   pagesCount: number
@@ -514,6 +522,7 @@ const {
   justSaved: boolean
   isPrinting: boolean
   isFindBarOpen: boolean
+  pencilOnly: boolean
 }>()
 
 const emit = defineEmits<{
@@ -534,6 +543,7 @@ const emit = defineEmits<{
   print: []
   download: []
   save: []
+  'update:pencilOnly': [value: boolean]
 }>()
 
 const language = useGettext()

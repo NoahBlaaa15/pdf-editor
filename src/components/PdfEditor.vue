@@ -1,5 +1,9 @@
 <template>
-  <div ref="root" class="pdf-editor ext:flex ext:size-full ext:flex-col">
+  <div
+    ref="root"
+    class="pdf-editor ext:flex ext:size-full ext:flex-col"
+    :class="{ 'pdf-editor-pencil-only': pencilOnly }"
+  >
     <pdf-toolbar
       v-if="pdfDocument"
       :page-number="pageNumber"
@@ -17,6 +21,7 @@
       :just-saved="justSaved"
       :is-printing="isPrinting"
       :is-find-bar-open="isFindBarOpen"
+      :pencil-only="pencilOnly"
       @previous-page="previousPage"
       @next-page="nextPage"
       @go-to-page="goToPage"
@@ -34,6 +39,7 @@
       @print="handlePrint"
       @download="handleDownload"
       @save="saveToCloud"
+      @update:pencil-only="pencilOnly = $event"
     />
 
     <div class="ext:relative ext:min-h-0 ext:flex-1 ext:bg-role-surface-container">
@@ -178,6 +184,7 @@ const scale = ref(1)
 const isSaving = ref(false)
 const justSaved = ref(false)
 const isPrinting = ref(false)
+const pencilOnly = ref(false)
 
 const isFindBarOpen = ref(false)
 const findQuery = ref('')
@@ -565,6 +572,37 @@ useEventListener(
     })
   },
   { passive: false }
+)
+
+useEventListener(
+  viewerContainer,
+  'pointerdown',
+  (event: PointerEvent) => {
+    const target = event.target
+    if (!(target instanceof Element)) return
+
+    const page = target.closest('.page')
+    if (!page) return
+
+    if (
+      event.pointerType === 'pen' &&
+      canAnnotate.value &&
+      !target.closest('input, textarea, select, button, a[href], .editToolbar') &&
+      unref(editorMode) !== AnnotationEditorType.INK
+    ) {
+      unref(viewer)!.annotationEditorMode = { mode: AnnotationEditorType.INK }
+    }
+
+    if (
+      pencilOnly.value &&
+      event.pointerType === 'touch' &&
+      unref(editorMode) === AnnotationEditorType.INK &&
+      target.closest('.inkEditorCanvas')
+    ) {
+      event.stopImmediatePropagation()
+    }
+  },
+  { capture: true }
 )
 
 useEventListener(
